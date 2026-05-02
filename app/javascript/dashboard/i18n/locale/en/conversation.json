@@ -364,7 +364,8 @@
       "PREVIOUS_CONVERSATION": "Previous Conversations",
       "MACROS": "Macros",
       "LINEAR_ISSUES": "Linked Linear Issues",
-      "SHOPIFY_ORDERS": "Shopify Orders"
+      "SHOPIFY_ORDERS": "Shopify Orders",
+      "FOLLOW_UP": "Follow-up"
     },
     "SHOPIFY": {
       "ORDER_ID": "Order #{id}",
@@ -447,6 +448,34 @@
   },
   "COPILOT": {
     "TRY_THESE_PROMPTS": "Try these prompts"
+  },
+  "FOLLOW_UP": {
+    "SET": "Set Follow-up",
+    "CANCEL": "Cancel Follow-up",
+    "FOLLOW_UP_AT": "Follow-up Time",
+    "NOTE": "Note",
+    "NO_NOTE": "No note",
+    "DUE": "Follow-up is due",
+    "PENDING": "Follow-up pending",
+    "TIME_PLACEHOLDER": "Select time",
+    "NOTE_PLACEHOLDER": "Add a note (optional)",
+    "SET_SUCCESS": "Follow-up set successfully",
+    "SET_ERROR": "Failed to set follow-up",
+    "CANCEL_SUCCESS": "Follow-up cancelled successfully",
+    "CANCEL_ERROR": "Failed to cancel follow-up",
+    "TITLE": "Follow-up",
+    "EDIT": "Edit",
+    "DATE": "Date",
+    "TIME": "Time",
+    "SAVE": "Save",
+    "CANCEL_BUTTON": "Cancel",
+    "NO_REMINDER": "No follow-up reminder set",
+    "STATUS": {
+      "OVERDUE": "Overdue",
+      "UPCOMING": "Upcoming",
+      "PENDING": "Has follow-up",
+      "NONE": "No follow-up"
+    }
   },
   "GALLERY_VIEW": {
     "ERROR_DOWNLOADING": "Unable to download attachment. Please try again"

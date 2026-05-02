@@ -73,6 +73,10 @@ const getValuesForPriority = (values, priority) => {
   return priority.filter(option => values.includes(option.id));
 };
 
+const getValuesForFollowUpStatus = (values, followUpStatus) => {
+  return followUpStatus.filter(option => values.includes(option.id));
+};
+
 export const getValuesForFilter = (filter, params) => {
   const { attribute_key, values } = filter;
   const {
@@ -84,6 +88,7 @@ export const getValuesForFilter = (filter, params) => {
     campaigns,
     labels,
     priority,
+    followUpStatus,
   } = params;
   switch (attribute_key) {
     case 'status':
@@ -100,6 +105,8 @@ export const getValuesForFilter = (filter, params) => {
       return getValuesForLabels(values, labels);
     case 'priority':
       return getValuesForPriority(values, priority);
+    case 'follow_up_status':
+      return getValuesForFollowUpStatus(values, followUpStatus);
     case 'browser_language':
       return getValuesForLanguages(values, languages);
     case 'country_code':

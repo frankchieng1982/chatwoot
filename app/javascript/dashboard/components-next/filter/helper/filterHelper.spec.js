@@ -2,9 +2,24 @@ import {
   getCustomAttributeInputType,
   buildAttributesFilterTypes,
   replaceUnderscoreWithSpace,
+  CONVERSATION_ATTRIBUTES,
 } from './filterHelper';
 
 describe('filterHelper', () => {
+  describe('CONVERSATION_ATTRIBUTES', () => {
+    it('contains follow_up_at attribute', () => {
+      expect(CONVERSATION_ATTRIBUTES.FOLLOW_UP_AT).toBe('follow_up_at');
+    });
+
+    it('contains follow_up_status attribute for "待跟进" filtering', () => {
+      expect(CONVERSATION_ATTRIBUTES.FOLLOW_UP_STATUS).toBe('follow_up_status');
+    });
+
+    it('includes follow_up_status in all values', () => {
+      expect(Object.values(CONVERSATION_ATTRIBUTES)).toContain('follow_up_status');
+    });
+  });
+
   describe('getCustomAttributeInputType', () => {
     it('returns date for date type', () => {
       expect(getCustomAttributeInputType('date')).toBe('date');
