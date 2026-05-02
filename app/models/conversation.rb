@@ -79,6 +79,10 @@ class Conversation < ApplicationRecord
   scope :assigned, -> { where.not(assignee_id: nil) }
   scope :assigned_to, ->(agent) { where(assignee_id: agent.id) }
   scope :unattended, -> { where(first_reply_created_at: nil).or(where.not(waiting_since: nil)) }
+  scope :with_follow_up, -> { where.not(follow_up_at: nil) }
+  scope :without_follow_up, -> { where(follow_up_at: nil) }
+  scope :pending_follow_up, -> { where('follow_up_at <= ?', Time.now.utc).where.not(follow_up_at: nil) }
+  scope :upcoming_follow_up, -> { where('follow_up_at > ?', Time.now.utc).where.not(follow_up_at: nil) }
   scope :resolvable_not_waiting, lambda { |auto_resolve_after|
     return none if auto_resolve_after.to_i.zero?
 
@@ -278,7 +282,23 @@ class Conversation < ApplicationRecord
 
   def list_of_keys
     %w[team_id assignee_id assignee_agent_bot_id status snoozed_until custom_attributes label_list waiting_since
-       first_reply_created_at priority]
+       first_reply_created_at priority follow_up_at follow_up_note]
+  end
+
+  def set_follow_up(follow_up_at, follow_up_note = nil)
+    self.follow_up_at = follow_up_at
+    self.follow_up_note = follow_up_note
+    save
+  end
+
+  def clear_follow_up
+    self.follow_up_at = nil
+    self.follow_up_note = nil
+    save
+  end
+
+  def follow_up_due?
+    follow_up_at.present? && follow_up_at <= Time.now.utc
   end
 
   def allowed_keys?

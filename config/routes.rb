@@ -158,6 +158,8 @@ Rails.application.routes.draw do
               post :update_last_seen
               post :unread
               post :custom_attributes
+              post :follow_up
+              post :cancel_follow_up
               get :attachments
               get :inbox_assistant
               get :reporting_events if ChatwootApp.enterprise?
