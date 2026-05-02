@@ -138,6 +138,18 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
     @conversation.save!
   end
 
+  def follow_up
+    follow_up_at = params[:follow_up_at]
+    follow_up_note = params[:follow_up_note]
+    @conversation.set_follow_up(follow_up_at, follow_up_note)
+    head :ok
+  end
+
+  def cancel_follow_up
+    @conversation.clear_follow_up
+    head :ok
+  end
+
   def destroy
     authorize @conversation, :destroy?
     ::DeleteObjectJob.perform_later(@conversation, Current.user, request.ip)

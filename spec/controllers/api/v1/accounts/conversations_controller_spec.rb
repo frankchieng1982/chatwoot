@@ -1113,4 +1113,82 @@ RSpec.describe 'Conversations API', type: :request do
       end
     end
   end
+
+  describe 'POST /api/v1/accounts/{account.id}/conversations/:id/follow_up' do
+    let(:conversation) { create(:conversation, account: account) }
+    let(:follow_up_time) { 1.day.from_now.iso8601 }
+    let(:follow_up_note) { 'Follow up with customer about their issue' }
+
+    context 'when it is an unauthenticated user' do
+      it 'returns unauthorized' do
+        post "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/follow_up",
+             params: { follow_up_at: follow_up_time, follow_up_note: follow_up_note },
+             as: :json
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    context 'when it is an authenticated user' do
+      let(:agent) { create(:user, account: account, role: :agent) }
+
+      before do
+        create(:inbox_member, user: agent, inbox: conversation.inbox)
+      end
+
+      it 'sets the follow-up for the conversation' do
+        post "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/follow_up",
+             headers: agent.create_new_auth_token,
+             params: { follow_up_at: follow_up_time, follow_up_note: follow_up_note },
+             as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(conversation.reload.follow_up_at).to be_present
+        expect(conversation.reload.follow_up_note).to eq(follow_up_note)
+      end
+
+      it 'sets the follow-up without a note' do
+        post "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/follow_up",
+             headers: agent.create_new_auth_token,
+             params: { follow_up_at: follow_up_time },
+             as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(conversation.reload.follow_up_at).to be_present
+        expect(conversation.reload.follow_up_note).to be_nil
+      end
+    end
+  end
+
+  describe 'POST /api/v1/accounts/{account.id}/conversations/:id/cancel_follow_up' do
+    let(:conversation) do
+      create(:conversation, account: account, follow_up_at: 1.day.from_now, follow_up_note: 'Follow up note')
+    end
+
+    context 'when it is an unauthenticated user' do
+      it 'returns unauthorized' do
+        post "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/cancel_follow_up"
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    context 'when it is an authenticated user' do
+      let(:agent) { create(:user, account: account, role: :agent) }
+
+      before do
+        create(:inbox_member, user: agent, inbox: conversation.inbox)
+      end
+
+      it 'cancels the follow-up for the conversation' do
+        post "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/cancel_follow_up",
+             headers: agent.create_new_auth_token,
+             as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(conversation.reload.follow_up_at).to be_nil
+        expect(conversation.reload.follow_up_note).to be_nil
+      end
+    end
+  end
 end

@@ -19,6 +19,8 @@ describe('#ConversationAPI', () => {
     expect(conversationAPI).toHaveProperty('meta');
     expect(conversationAPI).toHaveProperty('sendEmailTranscript');
     expect(conversationAPI).toHaveProperty('filter');
+    expect(conversationAPI).toHaveProperty('followUp');
+    expect(conversationAPI).toHaveProperty('cancelFollowUp');
   });
 
   describe('API calls', () => {
@@ -226,6 +228,45 @@ describe('#ConversationAPI', () => {
       conversationAPI.getAllAttachments(1);
       expect(axiosMock.get).toHaveBeenCalledWith(
         '/api/v1/conversations/1/attachments'
+      );
+    });
+
+    it('#followUp', () => {
+      const followUpAt = '2026-05-03T10:00:00Z';
+      const followUpNote = 'Follow up with customer';
+      conversationAPI.followUp({
+        conversationId: 45,
+        followUpAt,
+        followUpNote,
+      });
+      expect(axiosMock.post).toHaveBeenCalledWith(
+        '/api/v1/conversations/45/follow_up',
+        {
+          follow_up_at: followUpAt,
+          follow_up_note: followUpNote,
+        }
+      );
+    });
+
+    it('#followUp without note', () => {
+      const followUpAt = '2026-05-03T10:00:00Z';
+      conversationAPI.followUp({
+        conversationId: 45,
+        followUpAt,
+      });
+      expect(axiosMock.post).toHaveBeenCalledWith(
+        '/api/v1/conversations/45/follow_up',
+        {
+          follow_up_at: followUpAt,
+          follow_up_note: null,
+        }
+      );
+    });
+
+    it('#cancelFollowUp', () => {
+      conversationAPI.cancelFollowUp(45);
+      expect(axiosMock.post).toHaveBeenCalledWith(
+        '/api/v1/conversations/45/cancel_follow_up'
       );
     });
   });
