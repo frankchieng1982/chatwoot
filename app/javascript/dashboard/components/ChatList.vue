@@ -466,6 +466,12 @@ function setParamsForEditFolderModal() {
       { id: 'high', name: t('CONVERSATION.PRIORITY.OPTIONS.HIGH') },
       { id: 'urgent', name: t('CONVERSATION.PRIORITY.OPTIONS.URGENT') },
     ],
+    followUpStatus: [
+      { id: 'overdue', name: t('CONVERSATION.FOLLOW_UP.STATUS.OVERDUE') },
+      { id: 'upcoming', name: t('CONVERSATION.FOLLOW_UP.STATUS.UPCOMING') },
+      { id: 'pending', name: t('CONVERSATION.FOLLOW_UP.STATUS.PENDING') },
+      { id: 'none', name: t('CONVERSATION.FOLLOW_UP.STATUS.NONE') },
+    ],
     filterTypes: advancedFilterTypes.value,
     allCustomAttributes: conversationCustomAttributes.value,
   };

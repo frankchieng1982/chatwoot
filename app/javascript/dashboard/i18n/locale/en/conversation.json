@@ -462,7 +462,20 @@
     "SET_SUCCESS": "Follow-up set successfully",
     "SET_ERROR": "Failed to set follow-up",
     "CANCEL_SUCCESS": "Follow-up cancelled successfully",
-    "CANCEL_ERROR": "Failed to cancel follow-up"
+    "CANCEL_ERROR": "Failed to cancel follow-up",
+    "TITLE": "Follow-up",
+    "EDIT": "Edit",
+    "DATE": "Date",
+    "TIME": "Time",
+    "SAVE": "Save",
+    "CANCEL_BUTTON": "Cancel",
+    "NO_REMINDER": "No follow-up reminder set",
+    "STATUS": {
+      "OVERDUE": "Overdue",
+      "UPCOMING": "Upcoming",
+      "PENDING": "Has follow-up",
+      "NONE": "No follow-up"
+    }
   },
   "GALLERY_VIEW": {
     "ERROR_DOWNLOADING": "Unable to download attachment. Please try again"

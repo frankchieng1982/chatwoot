@@ -6,6 +6,14 @@ class Conversations::FilterService < FilterService
     super(params, user)
   end
 
+  def filter_operation(query_hash, current_index)
+    attribute_key = query_hash[:attribute_key]
+
+    return follow_up_status_filter_query(query_hash, current_index) if attribute_key == 'follow_up_status'
+
+    super
+  end
+
   def perform
     validate_query_operator
     @conversations = query_builder(@filters['conversations'])
@@ -48,5 +56,34 @@ class Conversations::FilterService < FilterService
 
   def conversations
     @conversations.sort_on_last_activity_at.page(current_page)
+  end
+
+  def follow_up_status_filter_query(query_hash, current_index)
+    values = query_hash['values']
+    operator = query_hash['filter_operator'] == 'equal_to' ? '=' : '!='
+    query_operator = query_hash[:query_operator]
+
+    conditions = values.map do |value|
+      case value
+      when 'overdue'
+        "(conversations.follow_up_at IS NOT NULL AND conversations.follow_up_at <= NOW())"
+      when 'upcoming'
+        "(conversations.follow_up_at IS NOT NULL AND conversations.follow_up_at > NOW())"
+      when 'pending'
+        "conversations.follow_up_at IS NOT NULL"
+      when 'none'
+        "conversations.follow_up_at IS NULL"
+      else
+        "1=0"
+      end
+    end
+
+    combined_condition = if operator == '='
+                           "(#{conditions.join(' OR ')})"
+                         else
+                           "(#{conditions.map { |c| "NOT (#{c})" }.join(' AND ')})"
+                         end
+
+    "#{combined_condition} #{query_operator}"
   end
 end

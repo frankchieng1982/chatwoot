@@ -15,6 +15,7 @@ export const CONVERSATION_ATTRIBUTES = {
   CREATED_AT: 'created_at',
   LAST_ACTIVITY_AT: 'last_activity_at',
   FOLLOW_UP_AT: 'follow_up_at',
+  FOLLOW_UP_STATUS: 'follow_up_status',
 };
 
 export const CONTACT_ATTRIBUTES = {

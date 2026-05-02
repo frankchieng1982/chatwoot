@@ -117,6 +117,12 @@ conversations:
       - "days_before"
       - "is_present"
       - "is_not_present"
+  follow_up_status:
+    attribute_type: "standard"
+    data_type: "text"
+    filter_operators:
+      - "equal_to"
+      - "not_equal_to"
   mail_subject:
     attribute_type: "additional_attributes"
     data_type: "text"

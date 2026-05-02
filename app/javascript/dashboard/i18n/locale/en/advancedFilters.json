@@ -63,7 +63,8 @@
       "CUSTOM_ATTRIBUTE_CHECKBOX": "Checkbox",
       "CREATED_AT": "Created at",
       "LAST_ACTIVITY": "Last activity",
-      "FOLLOW_UP_AT": "Follow-up at"
+      "FOLLOW_UP_AT": "Follow-up at",
+      "FOLLOW_UP_STATUS": "Follow-up status"
     },
     "ERRORS": {
       "VALUE_REQUIRED": "Value is required",

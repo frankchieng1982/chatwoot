@@ -65,7 +65,7 @@ const closeFollowUpForm = () => {
 
 const setFollowUp = async () => {
   if (!followUpDate.value || !followUpTime.value) {
-    useAlert(t('CONVERSATION.FOLLOW_UP.ERRORS.DATE_TIME_REQUIRED'));
+    useAlert(t('CONVERSATION.FOLLOW_UP.TIME_PLACEHOLDER'));
     return;
   }
 
@@ -90,10 +90,10 @@ const setFollowUp = async () => {
       conversationId: props.conversationId,
     });
 
-    useAlert(t('CONVERSATION.FOLLOW_UP.SUCCESS'));
+    useAlert(t('CONVERSATION.FOLLOW_UP.SET_SUCCESS'));
     closeFollowUpForm();
   } catch (error) {
-    useAlert(t('CONVERSATION.FOLLOW_UP.ERRORS.FAILED'));
+    useAlert(t('CONVERSATION.FOLLOW_UP.SET_ERROR'));
   }
 };
 
@@ -113,9 +113,9 @@ const cancelFollowUp = async () => {
       conversationId: props.conversationId,
     });
 
-    useAlert(t('CONVERSATION.FOLLOW_UP.CANCELLED'));
+    useAlert(t('CONVERSATION.FOLLOW_UP.CANCEL_SUCCESS'));
   } catch (error) {
-    useAlert(t('CONVERSATION.FOLLOW_UP.ERRORS.CANCEL_FAILED'));
+    useAlert(t('CONVERSATION.FOLLOW_UP.CANCEL_ERROR'));
   }
 };
 </script>
