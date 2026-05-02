@@ -587,4 +587,143 @@ describe Conversations::FilterService do
       expect(result[:conversations].count).to eq 1
     end
   end
+
+  describe '#perform on follow_up_status filter' do
+    let!(:account) { create(:account) }
+    let!(:user_1) { create(:user, account: account, role: :agent) }
+    let!(:inbox) { create(:inbox, account: account) }
+    let!(:params) { { payload: [], page: 1 } }
+
+    let!(:overdue_conversation) do
+      create(:conversation, account: account, inbox: inbox, follow_up_at: 1.hour.ago, follow_up_note: 'Overdue note')
+    end
+    let!(:upcoming_conversation) do
+      create(:conversation, account: account, inbox: inbox, follow_up_at: 1.hour.from_now, follow_up_note: 'Upcoming note')
+    end
+    let!(:no_follow_up_conversation) do
+      create(:conversation, account: account, inbox: inbox, follow_up_at: nil, follow_up_note: nil)
+    end
+
+    before do
+      create(:inbox_member, user: user_1, inbox: inbox)
+    end
+
+    it 'filters by follow_up_status = overdue' do
+      params[:payload] = [
+        {
+          attribute_key: 'follow_up_status',
+          filter_operator: 'equal_to',
+          values: ['overdue'],
+          query_operator: nil,
+          custom_attribute_type: ''
+        }.with_indifferent_access
+      ]
+      result = filter_service.new(params, user_1, account).perform
+
+      expect(result[:count][:all_count]).to eq 1
+      expect(result[:conversations].pluck(:id)).to include(overdue_conversation.id)
+      expect(result[:conversations].pluck(:id)).not_to include(upcoming_conversation.id, no_follow_up_conversation.id)
+    end
+
+    it 'filters by follow_up_status = upcoming' do
+      params[:payload] = [
+        {
+          attribute_key: 'follow_up_status',
+          filter_operator: 'equal_to',
+          values: ['upcoming'],
+          query_operator: nil,
+          custom_attribute_type: ''
+        }.with_indifferent_access
+      ]
+      result = filter_service.new(params, user_1, account).perform
+
+      expect(result[:count][:all_count]).to eq 1
+      expect(result[:conversations].pluck(:id)).to include(upcoming_conversation.id)
+      expect(result[:conversations].pluck(:id)).not_to include(overdue_conversation.id, no_follow_up_conversation.id)
+    end
+
+    it 'filters by follow_up_status = pending (has any follow-up)' do
+      params[:payload] = [
+        {
+          attribute_key: 'follow_up_status',
+          filter_operator: 'equal_to',
+          values: ['pending'],
+          query_operator: nil,
+          custom_attribute_type: ''
+        }.with_indifferent_access
+      ]
+      result = filter_service.new(params, user_1, account).perform
+
+      expect(result[:count][:all_count]).to eq 2
+      expect(result[:conversations].pluck(:id)).to include(overdue_conversation.id, upcoming_conversation.id)
+      expect(result[:conversations].pluck(:id)).not_to include(no_follow_up_conversation.id)
+    end
+
+    it 'filters by follow_up_status = none (no follow-up)' do
+      params[:payload] = [
+        {
+          attribute_key: 'follow_up_status',
+          filter_operator: 'equal_to',
+          values: ['none'],
+          query_operator: nil,
+          custom_attribute_type: ''
+        }.with_indifferent_access
+      ]
+      result = filter_service.new(params, user_1, account).perform
+
+      expect(result[:count][:all_count]).to eq 1
+      expect(result[:conversations].pluck(:id)).to include(no_follow_up_conversation.id)
+      expect(result[:conversations].pluck(:id)).not_to include(overdue_conversation.id, upcoming_conversation.id)
+    end
+
+    it 'filters by follow_up_status with multiple values' do
+      params[:payload] = [
+        {
+          attribute_key: 'follow_up_status',
+          filter_operator: 'equal_to',
+          values: %w[overdue upcoming],
+          query_operator: nil,
+          custom_attribute_type: ''
+        }.with_indifferent_access
+      ]
+      result = filter_service.new(params, user_1, account).perform
+
+      expect(result[:count][:all_count]).to eq 2
+      expect(result[:conversations].pluck(:id)).to include(overdue_conversation.id, upcoming_conversation.id)
+    end
+
+    it 'filters by follow_up_status with not_equal_to operator' do
+      params[:payload] = [
+        {
+          attribute_key: 'follow_up_status',
+          filter_operator: 'not_equal_to',
+          values: ['overdue'],
+          query_operator: nil,
+          custom_attribute_type: ''
+        }.with_indifferent_access
+      ]
+      result = filter_service.new(params, user_1, account).perform
+
+      expect(result[:count][:all_count]).to eq 2
+      expect(result[:conversations].pluck(:id)).to include(upcoming_conversation.id, no_follow_up_conversation.id)
+      expect(result[:conversations].pluck(:id)).not_to include(overdue_conversation.id)
+    end
+
+    it 'handles pagination with follow_up_status filter' do
+      params[:payload] = [
+        {
+          attribute_key: 'follow_up_status',
+          filter_operator: 'equal_to',
+          values: ['pending'],
+          query_operator: nil,
+          custom_attribute_type: ''
+        }.with_indifferent_access
+      ]
+      params[:page] = 1
+      result = filter_service.new(params, user_1, account).perform
+
+      expect(result[:count][:all_count]).to eq 2
+      expect(result[:conversations].length).to eq 2
+    end
+  end
 end

@@ -48,7 +48,6 @@ RSpec.describe 'Conversations API', type: :request do
 
       it 'returns unattended conversations' do
         attended_conversation = create(:conversation, account: account, first_reply_created_at: Time.now.utc)
-        # to ensure that waiting since value is populated
         create(:message, message_type: :outgoing, conversation: attended_conversation, account: account)
         unattended_conversation_no_first_reply = create(:conversation, account: account, first_reply_created_at: nil)
         unattended_conversation_waiting_since = create(:conversation, account: account, first_reply_created_at: Time.now.utc)
@@ -67,6 +66,42 @@ RSpec.describe 'Conversations API', type: :request do
         body = JSON.parse(response.body, symbolize_names: true)
         expect(body[:data][:meta][:all_count]).to eq(2)
         expect(body[:data][:payload].count).to eq(2)
+      end
+
+      it 'returns conversations with follow_up_at and follow_up_note fields' do
+        conversation_with_follow_up = create(
+          :conversation,
+          account: account,
+          inbox: conversation.inbox,
+          follow_up_at: 1.day.from_now,
+          follow_up_note: 'Test follow-up note'
+        )
+
+        get "/api/v1/accounts/#{account.id}/conversations",
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        body = JSON.parse(response.body, symbolize_names: true)
+
+        conversation_payload = body[:data][:payload].find { |c| c[:id] == conversation_with_follow_up.id }
+        expect(conversation_payload).to be_present
+        expect(conversation_payload[:follow_up_at]).to be_present
+        expect(conversation_payload[:follow_up_note]).to eq('Test follow-up note')
+      end
+
+      it 'returns conversations with nil follow_up fields when not set' do
+        get "/api/v1/accounts/#{account.id}/conversations",
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        body = JSON.parse(response.body, symbolize_names: true)
+
+        conversation_payload = body[:data][:payload].find { |c| c[:id] == conversation.id }
+        expect(conversation_payload).to be_present
+        expect(conversation_payload.key?(:follow_up_at)).to be true
+        expect(conversation_payload.key?(:follow_up_note)).to be true
       end
     end
   end
@@ -248,6 +283,25 @@ RSpec.describe 'Conversations API', type: :request do
 
         expect(response).to have_http_status(:success)
         expect(JSON.parse(response.body, symbolize_names: true)[:id]).to eq(conversation.display_id)
+      end
+
+      it 'returns follow_up_at and follow_up_note fields in conversation detail' do
+        conversation_with_follow_up = create(
+          :conversation,
+          account: account,
+          follow_up_at: 1.day.from_now,
+          follow_up_note: 'Test detail note'
+        )
+        create(:inbox_member, user: agent, inbox: conversation_with_follow_up.inbox)
+
+        get "/api/v1/accounts/#{account.id}/conversations/#{conversation_with_follow_up.display_id}",
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        body = JSON.parse(response.body, symbolize_names: true)
+        expect(body[:follow_up_at]).to be_present
+        expect(body[:follow_up_note]).to eq('Test detail note')
       end
     end
   end
