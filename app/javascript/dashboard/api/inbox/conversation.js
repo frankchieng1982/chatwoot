@@ -119,6 +119,17 @@ class ConversationApi extends ApiClient {
     });
   }
 
+  followUp({ conversationId, followUpAt, followUpNote = null }) {
+    return axios.post(`${this.url}/${conversationId}/follow_up`, {
+      follow_up_at: followUpAt,
+      follow_up_note: followUpNote,
+    });
+  }
+
+  cancelFollowUp(conversationId) {
+    return axios.post(`${this.url}/${conversationId}/cancel_follow_up`);
+  }
+
   fetchParticipants(conversationId) {
     return axios.get(`${this.url}/${conversationId}/participants`);
   }

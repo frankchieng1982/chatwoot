@@ -1150,4 +1150,91 @@ RSpec.describe Conversation do
       end
     end
   end
+
+  describe 'follow-up scopes' do
+    let!(:conversation_without_follow_up) { create(:conversation, follow_up_at: nil) }
+    let!(:conversation_with_pending_follow_up) { create(:conversation, follow_up_at: 1.hour.ago) }
+    let!(:conversation_with_upcoming_follow_up) { create(:conversation, follow_up_at: 1.hour.from_now) }
+
+    describe '.with_follow_up' do
+      it 'returns conversations with follow_up_at set' do
+        expect(described_class.with_follow_up).to include(conversation_with_pending_follow_up, conversation_with_upcoming_follow_up)
+        expect(described_class.with_follow_up).not_to include(conversation_without_follow_up)
+      end
+    end
+
+    describe '.without_follow_up' do
+      it 'returns conversations without follow_up_at set' do
+        expect(described_class.without_follow_up).to include(conversation_without_follow_up)
+        expect(described_class.without_follow_up).not_to include(conversation_with_pending_follow_up, conversation_with_upcoming_follow_up)
+      end
+    end
+
+    describe '.pending_follow_up' do
+      it 'returns conversations where follow_up_at is past or now' do
+        expect(described_class.pending_follow_up).to include(conversation_with_pending_follow_up)
+        expect(described_class.pending_follow_up).not_to include(conversation_without_follow_up, conversation_with_upcoming_follow_up)
+      end
+    end
+
+    describe '.upcoming_follow_up' do
+      it 'returns conversations where follow_up_at is in the future' do
+        expect(described_class.upcoming_follow_up).to include(conversation_with_upcoming_follow_up)
+        expect(described_class.upcoming_follow_up).not_to include(conversation_without_follow_up, conversation_with_pending_follow_up)
+      end
+    end
+  end
+
+  describe '#set_follow_up' do
+    let(:conversation) { create(:conversation) }
+    let(:follow_up_time) { 1.day.from_now }
+    let(:follow_up_note) { 'Follow up with customer about their issue' }
+
+    it 'sets the follow_up_at and follow_up_note attributes' do
+      conversation.set_follow_up(follow_up_time, follow_up_note)
+      expect(conversation.follow_up_at).to be_within(1.second).of(follow_up_time)
+      expect(conversation.follow_up_note).to eq(follow_up_note)
+    end
+
+    it 'saves the conversation' do
+      expect { conversation.set_follow_up(follow_up_time) }.to change { conversation.reload.follow_up_at }.from(nil)
+    end
+
+    it 'works without a note' do
+      conversation.set_follow_up(follow_up_time)
+      expect(conversation.follow_up_at).to be_within(1.second).of(follow_up_time)
+      expect(conversation.follow_up_note).to be_nil
+    end
+  end
+
+  describe '#clear_follow_up' do
+    let(:conversation) { create(:conversation, follow_up_at: 1.day.from_now, follow_up_note: 'Follow up note') }
+
+    it 'clears the follow_up_at and follow_up_note attributes' do
+      conversation.clear_follow_up
+      expect(conversation.follow_up_at).to be_nil
+      expect(conversation.follow_up_note).to be_nil
+    end
+
+    it 'saves the conversation' do
+      expect { conversation.clear_follow_up }.to change { conversation.reload.follow_up_at }.to(nil)
+    end
+  end
+
+  describe '#follow_up_due?' do
+    it 'returns true when follow_up_at is in the past' do
+      conversation = create(:conversation, follow_up_at: 1.hour.ago)
+      expect(conversation.follow_up_due?).to be(true)
+    end
+
+    it 'returns false when follow_up_at is in the future' do
+      conversation = create(:conversation, follow_up_at: 1.hour.from_now)
+      expect(conversation.follow_up_due?).to be(false)
+    end
+
+    it 'returns false when follow_up_at is nil' do
+      conversation = create(:conversation, follow_up_at: nil)
+      expect(conversation.follow_up_due?).to be(false)
+    end
+  end
 end

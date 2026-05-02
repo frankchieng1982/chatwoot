@@ -12,6 +12,7 @@ import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import AccordionItem from 'dashboard/components/Accordion/AccordionItem.vue';
 import ContactConversations from './ContactConversations.vue';
 import ConversationAction from './ConversationAction.vue';
+import ConversationFollowUp from './ConversationFollowUp.vue';
 import ConversationParticipant from './ConversationParticipant.vue';
 import ContactInfo from './contact/ContactInfo.vue';
 import ContactNotes from './contact/ContactNotes.vue';
@@ -163,6 +164,19 @@ onMounted(() => {
               <ConversationAction
                 :conversation-id="conversationId"
                 :inbox-id="inboxId"
+              />
+            </AccordionItem>
+          </div>
+          <div v-else-if="element.name === 'follow_up'" class="conversation--actions">
+            <AccordionItem
+              :title="$t('CONVERSATION_SIDEBAR.ACCORDION.FOLLOW_UP')"
+              :is-open="isContactSidebarItemOpen('is_follow_up_open')"
+              @toggle="
+                value => toggleSidebarUIState('is_follow_up_open', value)
+              "
+            >
+              <ConversationFollowUp
+                :conversation-id="conversationId"
               />
             </AccordionItem>
           </div>
